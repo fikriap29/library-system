@@ -24,7 +24,7 @@ use App\Http\Controllers\API\LoanApiController;
 // });
 
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
-    return response()->json($request->user());
+    return $request->user();
 });
 
 Route::prefix('users')->group(function () {

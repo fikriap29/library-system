@@ -50,11 +50,9 @@
                         <select class="form-control select2" id="book_id" name="book_id" required></select>
                     </div>
                     <div class="form-group">
-                        <label for="librarian_name">Librarian</label>
-                        <input type="text" class="form-control" id="librarian_name" name="librarian_name" readonly>
-                        <input type="hidden" id="librarian_id" name="librarian_id" required>
+                        <label for="librarian_id">Librarian<span style="color:red;">*</span></label>
+                        <select class="form-control select2" id="librarian_id" name="librarian_id" required></select>
                     </div>
-
                     <div class="form-group">
                         <label for="member_id">Member<span style="color:red;">*</span></label>
                         <select class="form-control select2" id="member_id" name="member_id" required></select>
@@ -263,58 +261,49 @@
             });
 
             $.ajax({
-    url: '/api/users',
-    method: 'GET',
-    dataType: 'json',
-    success: function (data) {
-        // Filter users by role
-        let librarians = (data.data_users || []).filter(u => u.role === 'librarian');
-        let members = (data.data_users || []).filter(u => u.role === 'member');
+                url: '/api/users',
+                method: 'GET',
+                dataType: 'json',
+                success: function (data) {
+                    let librarians = (data.data_users || []).filter(u => u.role === 'librarian');
+                    let members = (data.data_users || []).filter(u => u.role === 'member');
 
-        // Ambil user yang login dulu (panggil sekali saja)
-        $.ajax({
-            url: '/api/user',
-            method: 'GET',
-            dataType: 'json',
-            success: function(user) {
-                if(user.role === 'librarian') {
-                    $('#librarian_name').val(user.name);
-                    $('#librarian_id').val(user.id);
-                } else {
-                    $('#librarian_name').val('');
-                    $('#librarian_id').val('');
+                    let librarianSelect = $('#librarian_id');
+                    if (librarianSelect.hasClass("select2-hidden-accessible")) {
+                        librarianSelect.select2('destroy');
+                    }
+                    librarianSelect.empty().append('<option value=""></option>');
+                    librarians.forEach(u => {
+                        librarianSelect.append(`<option value="${u.id}">${u.name}</option>`);
+                    });
+                    librarianSelect.select2({
+                        theme: 'bootstrap4',
+                        placeholder: 'Select librarian',
+                        allowClear: true,
+                        width: '100%',
+                        dropdownParent: $('#addLoanModal')
+                    });
+
+                    let memberSelect = $('#member_id');
+                    if (memberSelect.hasClass("select2-hidden-accessible")) {
+                        memberSelect.select2('destroy');
+                    }
+                    memberSelect.empty().append('<option value=""></option>');
+                    members.forEach(u => {
+                        memberSelect.append(`<option value="${u.id}">${u.name}</option>`);
+                    });
+                    memberSelect.select2({
+                        theme: 'bootstrap4',
+                        placeholder: 'Select member',
+                        allowClear: true,
+                        width: '100%',
+                        dropdownParent: $('#addLoanModal')
+                    });
+                },
+                error: function () {
+                    $('#librarian_id, #member_id').html('<option value="" disabled>Error loading users</option>');
                 }
-            },
-            error: function() {
-                console.error('Failed to get logged-in user');
-                $('#librarian_name').val('');
-                $('#librarian_id').val('');
-            }
-        });
-
-        // Setup select2 untuk member select
-        let memberSelect = $('#member_id');
-        if (memberSelect.hasClass("select2-hidden-accessible")) {
-            memberSelect.select2('destroy');
-        }
-        memberSelect.empty().append('<option value=""></option>');
-        members.forEach(u => {
-            memberSelect.append(`<option value="${u.id}">${u.name}</option>`);
-        });
-        memberSelect.select2({
-            theme: 'bootstrap4',
-            placeholder: 'Select member',
-            allowClear: true,
-            width: '100%',
-            dropdownParent: $('#addLoanModal')
-        });
-    },
-    error: function () {
-        $('#member_id').html('<option value="" disabled>Error loading users</option>');
-        console.error('Failed to load users data');
-    }
-});
-
+            });
 
         }
 
